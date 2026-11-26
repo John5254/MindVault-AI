@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep browser storage calls in effects and event handlers; the shared vault provider owns IndexedDB initialization and persists updates before changing visible state to prevent SSR mismatches and false save confirmations.
+- Keep each workspace section in a separate TanStack route with leaf metadata; use shared navigation and knowledge components for consistent behavior.
+- Keep inference separate from Phase 1 local validation; do not produce generated outputs without a configured provider.
+- Persist manually authored learning materials and session scores in the same local vault as notes so revision history survives refresh.

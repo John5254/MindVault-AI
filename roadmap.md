@@ -1,0 +1,9 @@
+# Phase 1
+
+- [x] Shared navigation and premium responsive design
+- [x] IndexedDB notes: create, edit, delete, categories, tags, search, detail
+- [x] Overview with truthful statistics and AI status
+- [x] AI Studio interfaces and validation without AI calls
+- [x] Learning Lab manual flashcards, quizzes, scores and revision history
+- [x] Knowledge Explorer and locally saved settings
+- [x] Functional, persistence and mobile/desktop verification
