@@ -162,14 +162,14 @@ function SettingsPage() {
               <Cpu size={16} className="text-cyan" />
               Local inference
             </span>
-            <Unconfigured />
+            <Unconfigured label="DESKTOP CHROME" />
           </div>
           <div className="preference-row">
             <span className="flex items-center gap-2 text-xs">
               <Cloud size={16} className="text-violet-soft" />
               Cloud inference
             </span>
-            <Unconfigured />
+            <Unconfigured label="FIREBASE AI LOGIC" />
           </div>
         </section>
         <section className="border-b py-7">

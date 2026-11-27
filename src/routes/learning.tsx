@@ -394,7 +394,7 @@ function Learning() {
               {tab === "Flashcards" ? "Create a flashcard" : "Create a quiz question"}
             </DialogTitle>
             <DialogDescription>
-              Add your own learning material. AI generation is not configured.
+              Add your own learning material. Or generate some in AI Studio.
             </DialogDescription>
           </DialogHeader>
           {create && <LearningForm quiz={tab === "Quiz"} onClose={() => setCreate(false)} />}

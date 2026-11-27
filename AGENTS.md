@@ -32,7 +32,7 @@ use the editor.
 ## Application architecture
 - Keep browser storage calls in effects and event handlers; the shared vault provider owns IndexedDB initialization and persists updates before changing visible state to prevent SSR mismatches and false save confirmations.
 - Keep each workspace section in a separate TanStack route with leaf metadata; use shared navigation and knowledge components for consistent behavior.
-- Keep inference separate from Phase 1 local validation; do not produce generated outputs without a configured provider.
+- AI runs only via src/lib/ai.ts (Firebase AI Logic): hybrid PREFER_ON_DEVICE for single-turn text, ONLY_IN_CLOUD for chat/PDF; always display the real inferenceSource, never simulate it.
 - Persist manually authored learning materials and session scores in the same local vault as notes so revision history survives refresh.
 
 - Firebase is initialized lazily via src/lib/firebase.ts getters from VITE_FIREBASE_* env vars; call them in effects/handlers only, never at module scope (SSR/Worker safety). AI features must go through Firebase AI Logic, never a direct Gemini key.

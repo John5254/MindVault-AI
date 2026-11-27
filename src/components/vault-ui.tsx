@@ -31,11 +31,11 @@ export function PageHeading({
     </div>
   );
 }
-export function Unconfigured() {
+export function Unconfigured({ label = "NOT CONFIGURED" }: { label?: string }) {
   return (
     <span className="status-pill">
       <span className="status-dot" />
-      NOT CONFIGURED
+      {label}
     </span>
   );
 }

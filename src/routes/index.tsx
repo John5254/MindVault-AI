@@ -220,7 +220,7 @@ function Index() {
               </div>
               <p className="mt-4 flex items-center gap-1.5 text-[9px] text-muted-foreground">
                 <ShieldCheck size={11} />
-                AI is not configured. Your questions won’t be sent anywhere.
+                Questions open in AI Studio, answered on-device or via Firebase.
               </p>
             </div>
           </section>
@@ -293,13 +293,13 @@ function Index() {
                     <Cpu size={17} className="text-cyan" />
                     <span className="text-xs font-semibold">Local AI</span>
                   </div>
-                  <Unconfigured />
+                  <Unconfigured label="DESKTOP CHROME" />
                 </div>
                 <p className="mt-2 text-[10px] text-muted-foreground">
                   On-device inference · Offline-ready
                 </p>
                 <p className="mt-3 flex items-center gap-1.5 text-[9px] text-muted-foreground">
-                  <span className="size-1 rounded-full bg-cyan" /> Awaiting Firebase AI Logic setup
+                  <span className="size-1 rounded-full bg-cyan" /> Used when Chrome’s built-in model is ready
                 </p>
               </div>
               <div className="mt-5 border-t pt-4">
@@ -308,7 +308,7 @@ function Index() {
                     <Cloud size={17} className="text-violet-soft" />
                     <span className="text-xs font-semibold">Cloud AI</span>
                   </div>
-                  <Unconfigured />
+                  <Unconfigured label="FIREBASE AI LOGIC" />
                 </div>
                 <p className="mt-2 text-[10px] text-muted-foreground">
                   Gemini · Advanced reasoning

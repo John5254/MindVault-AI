@@ -7,3 +7,9 @@
 - [x] Learning Lab manual flashcards, quizzes, scores and revision history
 - [x] Knowledge Explorer and locally saved settings
 - [x] Functional, persistence and mobile/desktop verification
+
+# Phase 2
+
+- [x] Firebase AI Logic hybrid inference (summarize, explain, key points, flashcards, quizzes)
+- [x] Cloud-only chat and PDF analysis
+- [ ] Verify on-device inference on desktop Chrome (needs user hardware)
