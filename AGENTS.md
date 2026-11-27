@@ -34,3 +34,5 @@ use the editor.
 - Keep each workspace section in a separate TanStack route with leaf metadata; use shared navigation and knowledge components for consistent behavior.
 - Keep inference separate from Phase 1 local validation; do not produce generated outputs without a configured provider.
 - Persist manually authored learning materials and session scores in the same local vault as notes so revision history survives refresh.
+
+- Firebase is initialized lazily via src/lib/firebase.ts getters from VITE_FIREBASE_* env vars; call them in effects/handlers only, never at module scope (SSR/Worker safety). AI features must go through Firebase AI Logic, never a direct Gemini key.
