@@ -88,6 +88,8 @@ export function friendlyAIError(e: unknown) {
   const msg = e instanceof Error ? e.message : String(e);
   if (typeof navigator !== "undefined" && !navigator.onLine)
     return "You're offline and on-device AI isn't available, so this request couldn't run.";
+  if (/app check/i.test(msg))
+    return "Firebase rejected the request because App Check is enforced and no valid App Check token was sent. Add your reCAPTCHA Enterprise site key, or turn off App Check enforcement for AI Logic.";
   if (/api-not-enabled|firebasevertexai|firebaseml|AI Logic/i.test(msg))
     return "Firebase AI Logic is not enabled for this Firebase project. Enable it in the Firebase console.";
   if (/quota|429/i.test(msg)) return "The AI quota was reached. Please try again later.";

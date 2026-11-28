@@ -447,7 +447,7 @@ function CloudTools({ online }: { online: boolean }) {
       });
       const result = await getCloudModel().generateContent([
         "Summarize this PDF and list its key points.",
-        { inlineData: { mimeType: "application/pdf", data: b64 } },
+        { type: "inlineData", inlineData: { mimeType: "application/pdf", data: b64 } },
       ]);
       setPdfAnswer(result.response.text());
     } catch (e) {
