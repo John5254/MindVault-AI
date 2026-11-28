@@ -1,4 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+vi.mock("firebase/app-check", () => ({
+  initializeAppCheck: vi.fn((app) => ({ app })),
+  ReCaptchaEnterpriseProvider: class { constructor(public siteKey: string) {} },
+  getToken: vi.fn(),
+}));
 import { firebaseConfig, getFirebaseApp, getFirebaseAuth, getFirebaseDb, isFirebaseConfigured } from "@/lib/firebase";
 describe("firebase", () => {
   it("reads config from env", () => {

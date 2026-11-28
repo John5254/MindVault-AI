@@ -13,3 +13,8 @@
 - [x] Firebase AI Logic hybrid inference (summarize, explain, key points, flashcards, quizzes)
 - [x] Cloud-only chat and PDF analysis
 - [ ] Verify on-device inference on desktop Chrome (needs user hardware)
+
+# App Check
+
+- [ ] Enterprise App Check initialization, error handling, and regression tests
+- [ ] Verify live App Check token generation and an AI request

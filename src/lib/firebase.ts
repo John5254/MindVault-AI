@@ -1,5 +1,5 @@
 import { getApp, getApps, initializeApp, type FirebaseApp, type FirebaseOptions } from "firebase/app";
-import { initializeAppCheck, ReCaptchaEnterpriseProvider, type AppCheck } from "firebase/app-check";
+import { getToken, initializeAppCheck, ReCaptchaEnterpriseProvider, type AppCheck } from "firebase/app-check";
 import { getAuth, type Auth } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
 
@@ -19,6 +19,7 @@ export function isFirebaseConfigured() {
 
 /** Lazily initialize once. Call from effects/handlers (browser), never at module scope. */
 export function getFirebaseApp(): FirebaseApp {
+  if (typeof window === "undefined") throw new Error("Firebase services must be initialized in the browser.");
   if (!isFirebaseConfigured()) throw new Error("Firebase environment variables are missing.");
   const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   initAppCheck(app);
@@ -27,12 +28,30 @@ export function getFirebaseApp(): FirebaseApp {
 let appCheck: AppCheck | undefined;
 /** App Check (reCAPTCHA Enterprise) is required when enforcement is enabled for Firebase AI Logic. Site keys are public. */
 function initAppCheck(app: FirebaseApp) {
-  const siteKey = import.meta.env["VITE_FIREBASE_APPCHECK_SITE_KEY"];
-  if (appCheck || !siteKey || typeof window === "undefined") return;
-  appCheck = initializeAppCheck(app, {
-    provider: new ReCaptchaEnterpriseProvider(siteKey),
-    isTokenAutoRefreshEnabled: true,
-  });
+  if (appCheck) return;
+  const siteKey = import.meta.env["VITE_RECAPTCHA_ENTERPRISE_SITE_KEY"]?.trim();
+  if (!siteKey) throw new Error("App Check requires VITE_RECAPTCHA_ENTERPRISE_SITE_KEY. Firebase services were not started.");
+  try {
+    appCheck = initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider(siteKey),
+      isTokenAutoRefreshEnabled: true,
+    });
+  } catch (cause) {
+    throw new Error("App Check initialization failed. Firebase services were not started.", { cause });
+  }
+}
+
+/** Browser-only diagnostic. Returns verification metadata, never the token itself. */
+export async function verifyFirebaseAppCheck() {
+  getFirebaseApp();
+  if (!appCheck) throw new Error("App Check is not initialized.");
+  try {
+    const result = await getToken(appCheck, true);
+    if (!result.token) throw new Error("No App Check token was returned.");
+    return { verified: true as const };
+  } catch (cause) {
+    throw new Error("App Check token verification failed. Check the site's allowed domains, Firebase App Check registration, and browser connectivity.", { cause });
+  }
 }
 export function getFirebaseAuth(): Auth {
   return getAuth(getFirebaseApp());
@@ -40,5 +59,4 @@ export function getFirebaseAuth(): Auth {
 export function getFirebaseDb(): Firestore {
   return getFirestore(getFirebaseApp());
 }
-// Firebase AI Logic (hybrid inference) will be added via "firebase/ai" using getFirebaseApp();
-// it routes through Firebase, so no Gemini API key is ever used in this app.
+// AI Logic uses this same initialized app through getFirebaseApp().

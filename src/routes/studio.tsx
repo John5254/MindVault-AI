@@ -123,18 +123,18 @@ function Studio() {
     setBusy("Preparing on-device model…");
     setError("");
     reset();
-    const model = getHybridModel();
     try {
-      // Called right after the user's click; reports Chrome's real download progress.
-      if (hasOnDeviceApi()) {
-        await model.initializeDeviceModel((v) => setProgress(v));
+      const model = getHybridModel();
+      try {
+        // Called right after the user's click; reports Chrome's real download progress.
+        if (hasOnDeviceApi()) {
+          await model.initializeDeviceModel((v) => setProgress(v));
+        }
+      } catch (e) {
+        console.warn("On-device model unavailable, Firebase will fall back to cloud", e);
       }
-    } catch (e) {
-      console.warn("On-device model unavailable, Firebase will fall back to cloud", e);
-    }
-    setProgress(undefined);
-    setBusy("Generating…");
-    try {
+      setProgress(undefined);
+      setBusy("Generating…");
       const result = await model.generateContent(buildPrompt(task, input, detail));
       const text = result.response.text();
       setSource2(result.response.inferenceSource);
@@ -145,6 +145,7 @@ function Studio() {
     } catch (e) {
       setError(friendlyAIError(e));
     } finally {
+      setProgress(undefined);
       setBusy("");
     }
   }

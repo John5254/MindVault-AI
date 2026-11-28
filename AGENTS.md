@@ -36,3 +36,4 @@ use the editor.
 - Persist manually authored learning materials and session scores in the same local vault as notes so revision history survives refresh.
 
 - Firebase is initialized lazily via src/lib/firebase.ts getters from VITE_FIREBASE_* env vars; call them in effects/handlers only, never at module scope (SSR/Worker safety). AI features must go through Firebase AI Logic, never a direct Gemini key.
+- All Firebase service getters must initialize Enterprise App Check on their shared app first using VITE_RECAPTCHA_ENTERPRISE_SITE_KEY and automatic refresh, and fail closed on initialization errors; this prevents unchecked service access without bypassing Firebase token enforcement.
