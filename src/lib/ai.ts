@@ -10,7 +10,7 @@ import { getFirebaseApp } from "./firebase";
 import { newId, type Flashcard, type Quiz } from "./vault-storage";
 
 // All requests route through Firebase AI Logic; no Gemini API key exists in this app.
-export const CLOUD_MODEL = "gemini-2.5-flash";
+export const CLOUD_MODEL = "gemini-3.8-flash";
 let hybrid: GenerativeModel | undefined;
 let cloud: GenerativeModel | undefined;
 
