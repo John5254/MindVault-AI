@@ -85,6 +85,36 @@ export function parseQuiz(text: string): Quiz[] {
 }
 
 
+/** Retry temporary Firebase AI failures with exponential backoff. */
+export async function withAIRetry<T>(
+  operation: () => Promise<T>,
+  maxAttempts = 3
+): Promise<T> {
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      return await operation();
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : String(error);
+
+      const temporary =
+        /503|500|502|504|deadline|timed out|fetch-error|unavailable|high demand/i.test(
+          message
+        );
+
+      if (!temporary || attempt === maxAttempts) {
+        throw error;
+      }
+
+      await new Promise((resolve) =>
+        setTimeout(resolve, attempt * 2000)
+      );
+    }
+  }
+
+  throw new Error("AI request failed after retries.");
+}
+
 
 export function friendlyAIError(e: unknown) {
   const error = e instanceof Error ? e : new Error(String(e));
@@ -112,5 +142,10 @@ export function friendlyAIError(e: unknown) {
 
   return `AI request failed: ${msg}`;
 }
+
+if (/503|500|502|504|deadline|timed out|fetch-error/i.test(msg)) {
+  return "MINDVAULT AI is taking longer than expected. Please try again shortly.";
+}
+
 
   return `MINDVAULT DIAGNOSTIC\nError type: ${error.name}\nError code: ${co
