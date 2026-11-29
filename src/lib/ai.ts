@@ -182,11 +182,10 @@ export function parseQuiz(text: string): Quiz[] {
 /**
  * Converts technical Firebase AI errors into readable messages.
  */
+
 export function friendlyAIError(e: unknown): string {
   const error =
-    e instanceof Error
-      ? e
-      : new Error(String(e));
+    e instanceof Error ? e : new Error(String(e));
 
   const message = error.message || String(e);
 
@@ -213,11 +212,7 @@ export function friendlyAIError(e: unknown): string {
     return "AI usage limit reached. Please try again later.";
   }
 
-  if (
-    /api-not-enabled|AI Logic is not enabled/i.test(
-      message
-    )
-  ) {
+  if (/api-not-enabled|AI Logic is not enabled/i.test(message)) {
     return "Firebase AI Logic configuration needs attention.";
   }
 
@@ -225,3 +220,4 @@ export function friendlyAIError(e: unknown): string {
 Error type: ${error.name}
 Error message: ${message}`;
 }
+
