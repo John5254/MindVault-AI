@@ -446,10 +446,20 @@ function CloudTools({ online }: { online: boolean }) {
         r.onerror = () => rej(new Error("Could not read the file."));
         r.readAsDataURL(file);
       });
-      const result = await getCloudModel().generateContent([
-        "Summarize this PDF and list its key points.",
-        { type: "inlineData", inlineData: { mimeType: "application/pdf", data: b64 } },
-      ]);
+      
+const result = await withAIRetry(() =>
+  getCloudModel().generateContent([
+    "Summarize this PDF and list its key points.",
+    {
+      type: "inlineData",
+      inlineData: {
+        mimeType: "application/pdf",
+        data: b64,
+      },
+    },
+  ])
+);
+      
       setPdfAnswer(result.response.text());
     } catch (e) {
       setErr(friendlyAIError(e));
