@@ -85,22 +85,32 @@ export function parseQuiz(text: string): Quiz[] {
 }
 
 
+
 export function friendlyAIError(e: unknown) {
   const error = e instanceof Error ? e : new Error(String(e));
+  const msg = error.message || String(e);
 
-  const code =
-    "code" in error && typeof error.code === "string"
-      ? error.code
-      : "unknown";
+  if (typeof navigator !== "undefined" && !navigator.onLine) {
+    return "You're offline. Please check your internet connection.";
+  }
 
-  const message = error.message || "No error message available";
+  if (/app check|attestation/i.test(msg)) {
+    return "App verification failed. Please refresh and try again.";
+  }
 
-  // Temporarily expose the real Firebase error in the app.
-  const safeMessage = message
-    .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_API_KEY]")
-    .replace(/Bearer\s+\S+/gi, "Bearer [REDACTED]")
-    .replace(/(token[=:]\s*)\S+/gi, "$1[REDACTED]");
+  if (/high demand|overloaded|temporarily unavailable/i.test(msg)) {
+    return "The AI service is experiencing high demand. Please try again shortly.";
+  }
 
-  return `MINDVAULT DIAGNOSTIC\nError type: ${error.name}\nError code: ${code}\nActual message: ${safeMessage}`;
+  if (/429|quota/i.test(msg)) {
+    return "AI usage limit reached. Please try again later.";
+  }
+
+  if (/api-not-enabled|AI Logic is not enabled/i.test(msg)) {
+    return "Firebase AI Logic configuration needs attention.";
+  }
+
+  return `AI request failed: ${msg}`;
 }
 
+  return `MINDVAULT DIAGNOSTIC\nError type: ${error.name}\nError code: ${co
