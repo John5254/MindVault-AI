@@ -84,14 +84,23 @@ export function parseQuiz(text: string): Quiz[] {
   return qs;
 }
 
+
 export function friendlyAIError(e: unknown) {
-  const msg = e instanceof Error ? e.message : String(e);
-  if (typeof navigator !== "undefined" && !navigator.onLine)
-    return "You're offline and on-device AI isn't available, so this request couldn't run.";
-  if (/app check/i.test(msg))
-    return "App Check could not verify this request. Check VITE_RECAPTCHA_ENTERPRISE_SITE_KEY, the key's allowed domains, and the Web app registration in Firebase App Check. Keep enforcement enabled.";
-  if (/api-not-enabled|firebasevertexai|firebaseml|AI Logic/i.test(msg))
-    return "Firebase AI Logic is not enabled for this Firebase project. Enable it in the Firebase console.";
-  if (/quota|429/i.test(msg)) return "The AI quota was reached. Please try again later.";
-  return `AI request failed: ${msg}`;
+  const error = e instanceof Error ? e : new Error(String(e));
+
+  const code =
+    "code" in error && typeof error.code === "string"
+      ? error.code
+      : "unknown";
+
+  const message = error.message || "No error message available";
+
+  // Temporarily expose the real Firebase error in the app.
+  const safeMessage = message
+    .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_API_KEY]")
+    .replace(/Bearer\s+\S+/gi, "Bearer [REDACTED]")
+    .replace(/(token[=:]\s*)\S+/gi, "$1[REDACTED]");
+
+  return `MINDVAULT DIAGNOSTIC\nError type: ${error.name}\nError code: ${code}\nActual message: ${safeMessage}`;
 }
+
