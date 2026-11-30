@@ -45,6 +45,7 @@ function Learning() {
   const [answers, setAnswers] = useState<number[]>([]);
   const [result, setResult] = useState<{ score: number; total: number }>();
   const [selected, setSelected] = useState<number>();
+  const [checked, setChecked] = useState(false);
   const [deleteId, setDeleteId] = useState<string>();
   const card = data.cards[index];
   const question = data.quizzes[index];
@@ -55,6 +56,7 @@ function Learning() {
     setKnown(0);
     setAnswers([]);
     setSelected(undefined);
+    setChecked(false);
     setResult(undefined);
   }
   async function finish(score: number, total: number) {
@@ -191,7 +193,21 @@ function Learning() {
           <p className="mt-3 text-lg text-violet-soft">
             {result.score} / {result.total} · {Math.round((result.score / result.total) * 100)}%
           </p>
-          <p>
+          <div
+            className="mt-4 h-1.5 w-full max-w-60 overflow-hidden rounded-full bg-secondary"
+            aria-hidden="true"
+          >
+            <div
+              className="h-full bg-primary"
+              style={{ width: `${Math.round((result.score / result.total) * 100)}%` }}
+            />
+          </div>
+          <p className="mt-4">
+            {result.score === result.total
+              ? "Perfect round."
+              : result.score / result.total >= 0.7
+                ? "Strong result — a quick review will lock it in."
+                : "Keep going — another round will help it stick."}{" "}
             {tab === "Flashcards" ? "Cards marked as remembered" : "Correct answers"} · Saved to
             revision history
           </p>
@@ -279,20 +295,52 @@ function Learning() {
                   <Button
                     key={i}
                     variant="outline"
-                    className={`h-auto min-h-12 justify-start whitespace-normal text-left ${selected === i ? "tool-active" : ""}`}
-                    onClick={() => setSelected(i)}
+                    aria-pressed={selected === i}
+                    aria-disabled={checked}
+                    className={`h-auto min-h-12 justify-start whitespace-normal break-words text-left ${
+                      !checked
+                        ? selected === i
+                          ? "tool-active"
+                          : ""
+                        : i === question.correct
+                          ? "border-success text-success"
+                          : selected === i
+                            ? "border-destructive text-destructive"
+                            : "opacity-60"
+                    }`}
+                    onClick={() => {
+                      if (!checked) setSelected(i);
+                    }}
                   >
                     <span className="mr-2 text-violet-soft">{String.fromCharCode(65 + i)}</span>
                     {o}
                   </Button>
                 ))}
               </div>
+              {checked && (
+                <div role="status" className="mt-5 rounded-md border p-4 text-sm leading-6">
+                  <p
+                    className={`font-semibold ${selected === question.correct ? "text-success" : "text-destructive"}`}
+                  >
+                    {selected === question.correct
+                      ? "Correct"
+                      : `Not quite — the answer is ${String.fromCharCode(65 + question.correct)}.`}
+                  </p>
+                  {question.explanation && (
+                    <p className="mt-1 break-words text-muted-foreground">{question.explanation}</p>
+                  )}
+                </div>
+              )}
               <div className="mt-6 flex justify-end">
                 <Button
                   disabled={selected === undefined || saving}
                   variant="brand"
                   onClick={async () => {
                     if (selected === undefined) return;
+                    if (!checked) {
+                      setChecked(true);
+                      return;
+                    }
                     const next = [...answers, selected];
                     if (index + 1 === data.quizzes.length)
                       await finish(quizScore(next, data.quizzes), data.quizzes.length);
@@ -300,10 +348,15 @@ function Learning() {
                       setAnswers(next);
                       setIndex((i) => i + 1);
                       setSelected(undefined);
+                      setChecked(false);
                     }
                   }}
                 >
-                  {index + 1 === data.quizzes.length ? "Finish quiz" : "Next question"}
+                  {!checked
+                    ? "Check answer"
+                    : index + 1 === data.quizzes.length
+                      ? "Finish quiz"
+                      : "Next question"}
                   <ArrowRight />
                 </Button>
               </div>
@@ -316,7 +369,7 @@ function Learning() {
             <div>
               <h2>{tab === "Flashcards" ? "Your flashcard collection" : "Your quiz collection"}</h2>
               <p className="mt-2 text-xs text-muted-foreground">
-                Manually created · Available on this device
+                Created by you or in AI Studio · Saved on this device
               </p>
             </div>
             <Button variant="brand" onClick={() => setActive(true)}>

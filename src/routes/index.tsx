@@ -314,8 +314,8 @@ function Index() {
                   Gemini · Advanced reasoning
                 </p>
                 <p className="mt-3 flex items-center gap-1.5 text-[9px] text-muted-foreground">
-                  <span className="size-1 rounded-full bg-violet-soft" /> Awaiting Firebase AI Logic
-                  setup
+                  <span className="size-1 rounded-full bg-violet-soft" /> Used for chat, PDFs and when
+                  the on-device model isn’t ready
                 </p>
               </div>
               <Button asChild variant="outline" className="mt-5 w-full text-[10px]">

@@ -10,7 +10,13 @@ export type Note = {
   updatedAt: string;
 };
 export type Flashcard = { id: string; front: string; back: string };
-export type Quiz = { id: string; question: string; options: string[]; correct: number };
+export type Quiz = {
+  id: string;
+  question: string;
+  options: string[];
+  correct: number;
+  explanation?: string;
+};
 export type Session = {
   id: string;
   kind: "Flashcards" | "Quiz";
@@ -98,4 +104,16 @@ export function quizScore(answers: number[], questions: Quiz[]) {
 }
 export function newId() {
   return crypto.randomUUID();
+}
+/** Adds only the items whose key is not already present, ignoring case and spacing. */
+export function appendUnique<T>(existing: T[], incoming: T[], key: (item: T) => string) {
+  const norm = (item: T) => key(item).toLowerCase().replace(/\s+/g, " ").trim();
+  const seen = new Set(existing.map(norm));
+  const fresh = incoming.filter((item) => {
+    const k = norm(item);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  return { items: [...existing, ...fresh], added: fresh.length };
 }
