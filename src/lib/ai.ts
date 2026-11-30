@@ -14,7 +14,7 @@ import { newId, type Flashcard, type Quiz } from "./vault-storage";
 // All requests use Firebase AI Logic.
 // No Gemini API key is stored in this application.
 
-export const CLOUD_MODEL = "gemini-3.8-flash";
+export const CLOUD_MODEL = "gemini-3.5-flash-lite";
 
 let hybrid: GenerativeModel | undefined;
 let cloud: GenerativeModel | undefined;
